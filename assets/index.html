@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Disk Analyzer</title>
+  <style>/*CSS*/</style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v6c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 11v6c0 1.66 4.03 3 9 3s9-1.34 9-3v-6"/></svg>
+        <span>Disk Analyzer</span>
+      </div>
+      <div class="path-bar">
+        <input id="pathInput" type="text" spellcheck="false" placeholder="Path to scan…" />
+        <button id="pickBtn" class="btn">Pick…</button>
+        <button id="homeBtn" class="btn" title="User home folder">Home</button>
+        <button id="cBtn" class="btn" title="Whole C: drive (slow)">C:\</button>
+        <button id="scanBtn" class="btn primary">Scan</button>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="tree">Tree</button>
+      <button class="tab" data-tab="suggestions">Smart Cleanup <span class="badge" id="suggBadge"></span></button>
+      <button class="tab" data-tab="large">Large Files</button>
+      <button class="tab" data-tab="disks">Disks</button>
+    </div>
+
+    <main>
+      <!-- TREE -->
+      <section id="tree-pane" class="pane active">
+        <div class="tree-toolbar">
+          <div id="breadcrumb" class="breadcrumb"></div>
+          <div class="tree-meta" id="treeMeta"></div>
+        </div>
+        <div class="tree-layout">
+          <div class="treemap" id="treemap">
+            <div class="empty-state">
+              <div class="empty-title">No scan yet</div>
+              <div class="empty-sub">Pick a folder above and hit <strong>Scan</strong>. Default starts at your user home — that's usually where the bloat is.</div>
+            </div>
+          </div>
+          <div class="tree-list">
+            <table id="treeTable">
+              <thead>
+                <tr>
+                  <th class="col-name">Name</th>
+                  <th class="col-size">Size</th>
+                  <th class="col-bar"></th>
+                </tr>
+              </thead>
+              <tbody id="treeTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUGGESTIONS -->
+      <section id="suggestions-pane" class="pane">
+        <div class="sugg-header">
+          <div class="sugg-summary">
+            <button id="suggLoadBtn" class="btn primary">Find cleanup candidates</button>
+            <span id="suggSummary" class="muted"></span>
+          </div>
+          <div class="sugg-actions">
+            <span class="muted">Selected: <strong id="selSize">0 B</strong> · <span id="selCount">0</span> items</span>
+            <button id="cleanBtn" class="btn danger" disabled>Move selected to Recycle Bin</button>
+          </div>
+        </div>
+        <div id="suggestionsList" class="sugg-list">
+          <div class="empty-state">
+            <div class="empty-title">Nothing scanned yet</div>
+            <div class="empty-sub">Click <strong>Find cleanup candidates</strong>. We only look in known-safe locations (caches, temp, recycle bin, etc.) — never in your Documents, Desktop, or Program Files.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LARGE FILES -->
+      <section id="large-pane" class="pane">
+        <div class="large-toolbar">
+          <label>Find files larger than
+            <input id="largeMinMb" type="number" value="1000" min="1" step="100" /> MB
+          </label>
+          <label>Under
+            <input id="largeRoot" type="text" placeholder="(uses path above)" spellcheck="false" />
+          </label>
+          <button id="largeBtn" class="btn primary">Find</button>
+          <button id="largeCleanBtn" class="btn danger" disabled>Move selected to Recycle Bin</button>
+        </div>
+        <div id="largeList" class="sugg-list">
+          <div class="empty-state">
+            <div class="empty-title">No large-file scan yet</div>
+            <div class="empty-sub">This walks the path above and lists files at or over the threshold. Nothing is deleted automatically.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DISKS -->
+      <section id="disks-pane" class="pane">
+        <div id="disksList" class="disks-list"></div>
+      </section>
+    </main>
+
+    <footer class="statusbar">
+      <span id="statusLeft" class="muted">Ready.</span>
+      <span id="statusRight" class="muted"></span>
+    </footer>
+  </div>
+
+  <!-- Confirmation modal -->
+  <div id="modalBackdrop" class="modal-backdrop" hidden>
+    <div class="modal">
+      <h3 id="modalTitle">Confirm</h3>
+      <div id="modalBody" class="modal-body"></div>
+      <div class="modal-actions">
+        <button id="modalCancel" class="btn">Cancel</button>
+        <button id="modalOk" class="btn danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>/*JS*/</script>
+</body>
+</html>
